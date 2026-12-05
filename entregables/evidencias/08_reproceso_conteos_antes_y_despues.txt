@@ -1,0 +1,63 @@
+Conteo de filas por tabla y CHECKSUM_AGG de las dimensiones Gold, tomados
+justo antes y justo después del reproceso del Lote 2.
+
+======== ANTES del reproceso ========
+t|n
+-|-
+bronze.ClienteRaw|22
+stage.Cliente|17
+stage.ClienteRechazado|5
+gold.DimCliente|10
+gold.AuditoriaSCD0|1
+gold.DimClienteSCD2|13
+gold.HistClienteSCD4|4
+gold.DimClienteSCD6|13
+
+(8 rows affected)
+ck
+--
+382617093
+
+(1 rows affected)
+ck
+--
+162676419
+
+(1 rows affected)
+ck
+--
+86302942
+
+(1 rows affected)
+
+======== DESPUÉS del reproceso ========
+t|n
+-|-
+bronze.ClienteRaw|22
+stage.Cliente|17
+stage.ClienteRechazado|5
+gold.DimCliente|10
+gold.AuditoriaSCD0|1
+gold.DimClienteSCD2|13
+gold.HistClienteSCD4|4
+gold.DimClienteSCD6|13
+
+(8 rows affected)
+ck
+--
+382617093
+
+(1 rows affected)
+ck
+--
+162676419
+
+(1 rows affected)
+ck
+--
+86302942
+
+(1 rows affected)
+
+Comparación: los dos bloques son idénticos (mismos conteos y mismos checksums).
+El contenido completo de Gold después del reproceso también es idéntico al de 06_carga_posterior_tablas_gold.txt.

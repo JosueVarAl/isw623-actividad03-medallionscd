@@ -1,0 +1,96 @@
+======== Script 07_consultas_verificacion.sql ========
+LoteCargaId|NombreArchivo|TipoLote|Estado|RegistrosBronze|RegistrosStageValidos|RegistrosStageRechazados|RegistrosGoldInsertados|RegistrosGoldActualizados|FechaInicio|FechaFin|Observaciones
+-----------|-------------|--------|------|---------------|---------------------|------------------------|-----------------------|-------------------------|-----------|--------|-------------
+1|clientes_lote_inicial.csv|INICIAL|COMPLETADO|9|8|1|24|0|2026-12-05 02:56:11|2026-12-05 02:56:12|Silver completado. Bronze=9, Válidos=8, Rechazados=1 (cuadre OK). Motivos: CORREO_INVALIDO=1. | Gold SCD0/1/2: clientes nuevos=8, alertas SCD0=0, SCD1 actualizados=0, SCD2 versiones cerradas=0, SCD2 versiones nuevas=8, SCD2 vigentes refrescadas=0. | Gold SCD3/4/6: HistSCD4=0, Dim SCD3/4 act=0, SCD6 cerradas=0, SCD6 nuevas=8, SCD6 vigentes act=0, SCD6 hist propagadas=0.
+NombreArchivo|IntentosRegistrados|CargasEfectivas|IntentosOmitidos|FilasEnBronze
+-------------|-------------------|---------------|----------------|-------------
+clientes_lote_inicial.csv|1|1|0|9
+TotalFilasBronze
+----------------
+9
+LoteCargaId|NombreArchivo|TipoLote|FilasBronze|FilasStageValidas|FilasStageRechazadas|TotalSilver|CuadreCapas|CuadreContraLoteCarga
+-----------|-------------|--------|-----------|-----------------|--------------------|-----------|-----------|---------------------
+1|clientes_lote_inicial.csv|INICIAL|9|8|1|9|OK|OK
+LoteCargaId|NombreArchivo|CodigoMotivo|Cantidad
+-----------|-------------|------------|--------
+1|clientes_lote_inicial.csv|CORREO_INVALIDO|1
+LoteCargaId|RawId|id_cliente|nombre|correo|fecha_registro|CodigoMotivo|MotivoRechazo
+-----------|-----|----------|------|------|--------------|------------|-------------
+1|9|C009|Valeria Núñez Salas|valeria-sin-arroba.cr|2024-09-14|CORREO_INVALIDO|Correo con formato inválido: "valeria-sin-arroba.cr". Debe tener un único @, un punto en el dominio y no contener espacios.
+Prueba|id_cliente|nombre|fecha_registro_en_gold|fecha_registro_ultimo_lote|LoteCargaIdUltimo
+------|----------|------|----------------------|--------------------------|-----------------
+SCD0 - DimCliente|C001|Ana Morales Vega|2024-01-15|2024-01-15|1
+Prueba|AuditoriaSCD0Id|LoteCargaId|id_cliente|ValorOriginal|ValorRecibido|FechaDeteccion|Observacion
+------|---------------|-----------|----------|-------------|-------------|--------------|-----------
+Prueba|ClienteKey|id_cliente|nombre|correo|fecha_actualizacion|LoteCargaIdUltimo|FilasEnDimCliente
+------|----------|----------|------|------|-------------------|-----------------|-----------------
+SCD1 - DimCliente|2|C002|Carlos Rojas Méndez|carlos.rojas@correomal.cr|2026-03-01|1|1
+Prueba|LoteCargaId|id_cliente|correo
+------|-----------|----------|------
+SCD1 - correo por lote (stage)|1|C002|carlos.rojas@correomal.cr
+Prueba|ClienteSCD2Key|id_cliente|nombre|ciudad|segmento|FechaInicio|FechaFin|EsActual|LoteCargaId
+------|--------------|----------|------|------|--------|-----------|--------|--------|-----------
+SCD2 - DimClienteSCD2|3|C003|María Fernández Solís|Cartago|Bronce|2026-03-01|NULL|1|1
+Prueba|FechaConsultada|id_cliente|segmento|FechaInicio|FechaFin
+------|---------------|----------|--------|-----------|--------
+SCD2 - segmento en fecha pasada|2026-03-05|C003|Bronce|2026-03-01|NULL
+Prueba|FechaConsultada|id_cliente|segmento|FechaInicio|FechaFin
+------|---------------|----------|--------|-----------|--------
+SCD2 - segmento por fecha|2026-03-05|C003|Bronce|2026-03-01|NULL
+SCD2 - segmento por fecha|2026-03-14|C003|Bronce|2026-03-01|NULL
+SCD2 - segmento por fecha|2026-03-15|C003|Bronce|2026-03-01|NULL
+SCD2 - segmento por fecha|2026-03-20|C003|Bronce|2026-03-01|NULL
+Prueba|ClienteKey|id_cliente|nombre|ciudad_actual|ciudad_anterior|fecha_actualizacion|LoteCargaIdUltimo
+------|----------|----------|------|-------------|---------------|-------------------|-----------------
+SCD3 - DimCliente|4|C004|Luis Castro Jiménez|Heredia|NULL|2026-03-01|1
+Prueba|ClienteKey|id_cliente|nombre|ciudad_actual|segmento|fecha_actualizacion|LoteCargaIdUltimo
+------|----------|----------|------|-------------|--------|-------------------|-----------------
+SCD4 - estado actual (DimCliente)|5|C005|Sofía Herrera Vargas|Puntarenas|Plata|2026-03-01|1
+Prueba|HistClienteSCD4Id|ClienteKey|id_cliente|ciudad_anterior|ciudad_nueva|segmento_anterior|segmento_nuevo|FechaCambio|LoteCargaId
+------|-----------------|----------|----------|---------------|------------|-----------------|--------------|-----------|-----------
+Prueba|ClienteSCD6Key|id_cliente|segmento_historico|segmento_actual|correo_actual|ciudad_actual|ciudad_anterior|FechaInicio|FechaFin|EsActual|LoteCargaId
+------|--------------|----------|------------------|---------------|-------------|-------------|---------------|-----------|--------|--------|-----------
+SCD6 - DimClienteSCD6|6|C006|Estándar|Estándar|diego.navarro@correo.cr|Limón|NULL|2026-03-01|NULL|1|1
+Prueba|id_cliente|nombre_entre_corchetes|correo|ciudad_actual|segmento|fecha_registro|fecha_actualizacion|LoteCargaIdUltimo
+------|----------|----------------------|------|-------------|--------|--------------|-------------------|-----------------
+Nuevos/sin cambios - DimCliente|C007|[Elena Gómez Arias]|elena.gomez@correo.cr|Guanacaste|Oro|2024-07-22|2026-03-01|1
+Nuevos/sin cambios - DimCliente|C008|[Andrés Ramírez Soto]|andres.ramirez@correo.cr|San José|Oro|2024-08-30|2026-03-01|1
+Prueba|id_cliente|FilasDimCliente|VersionesSCD2|VigentesSCD2|VersionesSCD6|VigentesSCD6|FilasHistSCD4
+------|----------|---------------|-------------|------------|-------------|------------|-------------
+Nuevos/sin cambios - conteos|C007|1|1|1|1|1|0
+Nuevos/sin cambios - conteos|C008|1|1|1|1|1|0
+Nuevos/sin cambios - conteos|C010|0|0|0|0|0|0
+Nuevos/sin cambios - conteos|C011|0|0|0|0|0|0
+Prueba|LoteCargaId|RawId|id_cliente|correo|CodigoMotivo
+------|-----------|-----|----------|------|------------
+Tabla|id_cliente|VersionesVigentes
+-----|----------|-----------------
+Tabla|id_cliente|VersionesVigentes
+-----|----------|-----------------
+Tabla|TotalFilas|ClientesDistintos|FilasVigentes
+-----|----------|-----------------|-------------
+gold.DimCliente|8|8|8
+gold.DimClienteSCD2|8|8|8
+gold.DimClienteSCD6|8|8|8
+gold.HistClienteSCD4|0|0|NULL
+gold.AuditoriaSCD0|0|0|NULL
+Tabla|Clave|id_cliente|FechaInicio|FechaFin|EsActual
+-----|-----|----------|-----------|--------|--------
+Orden|Prueba|Esperado|Obtenido|Resultado
+-----|------|--------|--------|---------
+1|Lote 1: Bronze = 9|9|9|PASA
+2|Lote 1: válidos en stage = 8|8|8|PASA
+3|Lote 1: rechazado C009 por CORREO_INVALIDO|CORREO_INVALIDO|CORREO_INVALIDO|PASA
+4|C007 limpio (correo en minúsculas sin espacios)|elena.gomez@correo.cr|elena.gomez@correo.cr|PASA
+5|C001 fecha_registro intacta (SCD0)|2024-01-15|2024-01-15|PASA
+6|Clientes con más de 1 vigente en SCD2|0|0|PASA
+7|Clientes con más de 1 vigente en SCD6|0|0|PASA
+10|DimCliente: 8 clientes|8|8|PASA
+11|DimClienteSCD2: 8 versiones vigentes|8|8|PASA
+12|DimClienteSCD6: 8 versiones vigentes|8|8|PASA
+13|HistClienteSCD4 vacía|0|0|PASA
+14|AuditoriaSCD0 vacía|0|0|PASA
+FaseEvaluada|TotalPruebas|Pasan|Fallan
+------------|------------|-----|------
+Después del Lote 1|12|12|0
+

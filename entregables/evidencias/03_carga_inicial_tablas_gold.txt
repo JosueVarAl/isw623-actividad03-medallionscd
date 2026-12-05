@@ -1,0 +1,46 @@
+======== Contenido de Gold y stage.Cliente ========
+ClienteKey|id_cliente|nombre|correo|ciudad_actual|ciudad_anterior|segmento|fecha_registro|fecha_actualizacion|LoteCargaIdUltimo
+----------|----------|------|------|-------------|---------------|--------|--------------|-------------------|-----------------
+1|C001|Ana Morales Vega|ana.morales@correo.cr|San José|NULL|Estándar|2024-01-15|2026-03-01|1
+2|C002|Carlos Rojas Méndez|carlos.rojas@correomal.cr|Alajuela|NULL|Estándar|2024-02-20|2026-03-01|1
+3|C003|María Fernández Solís|maria.fernandez@correo.cr|Cartago|NULL|Bronce|2024-03-10|2026-03-01|1
+4|C004|Luis Castro Jiménez|luis.castro@correo.cr|Heredia|NULL|Plata|2024-04-05|2026-03-01|1
+5|C005|Sofía Herrera Vargas|sofia.herrera@correo.cr|Puntarenas|NULL|Plata|2024-05-12|2026-03-01|1
+6|C006|Diego Navarro Campos|diego.navarro@correo.cr|Limón|NULL|Estándar|2024-06-18|2026-03-01|1
+7|C007|Elena Gómez Arias|elena.gomez@correo.cr|Guanacaste|NULL|Oro|2024-07-22|2026-03-01|1
+8|C008|Andrés Ramírez Soto|andres.ramirez@correo.cr|San José|NULL|Oro|2024-08-30|2026-03-01|1
+ClienteSCD2Key|id_cliente|segmento|ciudad|correo|FechaInicio|FechaFin|EsActual|LoteCargaId
+--------------|----------|--------|------|------|-----------|--------|--------|-----------
+1|C001|Estándar|San José|ana.morales@correo.cr|2026-03-01|NULL|1|1
+2|C002|Estándar|Alajuela|carlos.rojas@correomal.cr|2026-03-01|NULL|1|1
+3|C003|Bronce|Cartago|maria.fernandez@correo.cr|2026-03-01|NULL|1|1
+4|C004|Plata|Heredia|luis.castro@correo.cr|2026-03-01|NULL|1|1
+5|C005|Plata|Puntarenas|sofia.herrera@correo.cr|2026-03-01|NULL|1|1
+6|C006|Estándar|Limón|diego.navarro@correo.cr|2026-03-01|NULL|1|1
+7|C007|Oro|Guanacaste|elena.gomez@correo.cr|2026-03-01|NULL|1|1
+8|C008|Oro|San José|andres.ramirez@correo.cr|2026-03-01|NULL|1|1
+ClienteSCD6Key|id_cliente|segmento_historico|segmento_actual|correo_actual|ciudad_actual|ciudad_anterior|FechaInicio|FechaFin|EsActual|LoteCargaId
+--------------|----------|------------------|---------------|-------------|-------------|---------------|-----------|--------|--------|-----------
+1|C001|Estándar|Estándar|ana.morales@correo.cr|San José|NULL|2026-03-01|NULL|1|1
+2|C002|Estándar|Estándar|carlos.rojas@correomal.cr|Alajuela|NULL|2026-03-01|NULL|1|1
+3|C003|Bronce|Bronce|maria.fernandez@correo.cr|Cartago|NULL|2026-03-01|NULL|1|1
+4|C004|Plata|Plata|luis.castro@correo.cr|Heredia|NULL|2026-03-01|NULL|1|1
+5|C005|Plata|Plata|sofia.herrera@correo.cr|Puntarenas|NULL|2026-03-01|NULL|1|1
+6|C006|Estándar|Estándar|diego.navarro@correo.cr|Limón|NULL|2026-03-01|NULL|1|1
+7|C007|Oro|Oro|elena.gomez@correo.cr|Guanacaste|NULL|2026-03-01|NULL|1|1
+8|C008|Oro|Oro|andres.ramirez@correo.cr|San José|NULL|2026-03-01|NULL|1|1
+HistClienteSCD4Id|ClienteKey|id_cliente|ciudad_anterior|ciudad_nueva|segmento_anterior|segmento_nuevo|FechaCambio|LoteCargaId
+-----------------|----------|----------|---------------|------------|-----------------|--------------|-----------|-----------
+AuditoriaSCD0Id|LoteCargaId|id_cliente|ValorOriginal|ValorRecibido|Observacion
+---------------|-----------|----------|-------------|-------------|-----------
+StageClienteId|LoteCargaId|RawId|id_cliente|nombre|correo|ciudad|segmento|fecha_registro|fecha_actualizacion
+--------------|-----------|-----|----------|------|------|------|--------|--------------|-------------------
+1|1|1|C001|Ana Morales Vega|ana.morales@correo.cr|San José|Estándar|2024-01-15|2026-03-01
+2|1|2|C002|Carlos Rojas Méndez|carlos.rojas@correomal.cr|Alajuela|Estándar|2024-02-20|2026-03-01
+3|1|3|C003|María Fernández Solís|maria.fernandez@correo.cr|Cartago|Bronce|2024-03-10|2026-03-01
+4|1|4|C004|Luis Castro Jiménez|luis.castro@correo.cr|Heredia|Plata|2024-04-05|2026-03-01
+5|1|5|C005|Sofía Herrera Vargas|sofia.herrera@correo.cr|Puntarenas|Plata|2024-05-12|2026-03-01
+6|1|6|C006|Diego Navarro Campos|diego.navarro@correo.cr|Limón|Estándar|2024-06-18|2026-03-01
+7|1|7|C007|Elena Gómez Arias|elena.gomez@correo.cr|Guanacaste|Oro|2024-07-22|2026-03-01
+8|1|8|C008|Andrés Ramírez Soto|andres.ramirez@correo.cr|San José|Oro|2024-08-30|2026-03-01
+

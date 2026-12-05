@@ -1,0 +1,133 @@
+======== Script 07_consultas_verificacion.sql ========
+LoteCargaId|NombreArchivo|TipoLote|Estado|RegistrosBronze|RegistrosStageValidos|RegistrosStageRechazados|RegistrosGoldInsertados|RegistrosGoldActualizados|FechaInicio|FechaFin|Observaciones
+-----------|-------------|--------|------|---------------|---------------------|------------------------|-----------------------|-------------------------|-----------|--------|-------------
+1|clientes_lote_inicial.csv|INICIAL|COMPLETADO|9|8|1|24|0|2026-12-05 02:56:11|2026-12-05 02:56:12|Silver completado. Bronze=9, Válidos=8, Rechazados=1 (cuadre OK). Motivos: CORREO_INVALIDO=1. | Gold SCD0/1/2: clientes nuevos=8, alertas SCD0=0, SCD1 actualizados=0, SCD2 versiones cerradas=0, SCD2 versiones nuevas=8, SCD2 vigentes refrescadas=0. | Gold SCD3/4/6: HistSCD4=0, Dim SCD3/4 act=0, SCD6 cerradas=0, SCD6 nuevas=8, SCD6 vigentes act=0, SCD6 hist propagadas=0.
+2|clientes_lote_posterior.csv|POSTERIOR|COMPLETADO|13|9|4|16|19|2026-12-05 02:56:13|2026-12-05 02:56:13|Silver completado. Bronze=13, Válidos=9, Rechazados=4 (cuadre OK). Motivos: DUPLICADO_EN_LOTE=1, FECHA_INVALIDA=1, ID_CLIENTE_VACIO=1, NOMBRE_VACIO=1. | Gold SCD0/1/2: clientes nuevos=2, alertas SCD0=1, SCD1 actualizados=2, SCD2 versiones cerradas=3, SCD2 versiones nuevas=5, SCD2 vigentes refrescadas=2. | Gold SCD3/4/6: HistSCD4=4, Dim SCD3/4 act=4, SCD6 cerradas=3, SCD6 nuevas=5, SCD6 vigentes act=2, SCD6 hist propagadas=3.
+3|clientes_lote_posterior.csv|POSTERIOR|OMITIDO_DUPLICADO|0|0|0|0|0|2026-12-05 02:56:14|2026-12-05 02:56:14|Carga omitida por control de idempotencia: el archivo ya fue cargado en LoteCargaId = 2.
+NombreArchivo|IntentosRegistrados|CargasEfectivas|IntentosOmitidos|FilasEnBronze
+-------------|-------------------|---------------|----------------|-------------
+clientes_lote_inicial.csv|1|1|0|9
+clientes_lote_posterior.csv|2|1|1|13
+TotalFilasBronze
+----------------
+22
+LoteCargaId|NombreArchivo|TipoLote|FilasBronze|FilasStageValidas|FilasStageRechazadas|TotalSilver|CuadreCapas|CuadreContraLoteCarga
+-----------|-------------|--------|-----------|-----------------|--------------------|-----------|-----------|---------------------
+1|clientes_lote_inicial.csv|INICIAL|9|8|1|9|OK|OK
+2|clientes_lote_posterior.csv|POSTERIOR|13|9|4|13|OK|OK
+LoteCargaId|NombreArchivo|CodigoMotivo|Cantidad
+-----------|-------------|------------|--------
+1|clientes_lote_inicial.csv|CORREO_INVALIDO|1
+2|clientes_lote_posterior.csv|DUPLICADO_EN_LOTE|1
+2|clientes_lote_posterior.csv|FECHA_INVALIDA|1
+2|clientes_lote_posterior.csv|ID_CLIENTE_VACIO|1
+2|clientes_lote_posterior.csv|NOMBRE_VACIO|1
+LoteCargaId|RawId|id_cliente|nombre|correo|fecha_registro|CodigoMotivo|MotivoRechazo
+-----------|-----|----------|------|------|--------------|------------|-------------
+1|9|C009|Valeria Núñez Salas|valeria-sin-arroba.cr|2024-09-14|CORREO_INVALIDO|Correo con formato inválido: "valeria-sin-arroba.cr". Debe tener un único @, un punto en el dominio y no contener espacios.
+2|19|C011|Camila Segura Mora|camila.duplicado@correo.cr|2026-03-15|DUPLICADO_EN_LOTE|id_cliente C011 repetido en el mismo lote. Se conservó la primera aparición (RawId = 18).
+2|20|C012|(vacío)|sin.nombre@correo.cr|2026-03-15|NOMBRE_VACIO|El campo nombre es obligatorio y viene nulo o vacío (id_cliente = C012).
+2|21|C013|Jorge Brenes León|jorge.brenes@correo.cr|fecha-invalida|FECHA_INVALIDA|Fecha no válida (formato esperado yyyy-mm-dd). fecha_registro = "fecha-invalida", fecha_actualizacion = "2026-03-15".
+2|22|(vacío)|Cliente Sin ID|sin.id@correo.cr|2026-03-15|ID_CLIENTE_VACIO|El campo id_cliente es obligatorio y viene nulo o vacío.
+Prueba|id_cliente|nombre|fecha_registro_en_gold|fecha_registro_ultimo_lote|LoteCargaIdUltimo
+------|----------|------|----------------------|--------------------------|-----------------
+SCD0 - DimCliente|C001|Ana Morales Vega|2024-01-15|2023-12-01|1
+Prueba|AuditoriaSCD0Id|LoteCargaId|id_cliente|ValorOriginal|ValorRecibido|FechaDeteccion|Observacion
+------|---------------|-----------|----------|-------------|-------------|--------------|-----------
+SCD0 - AuditoriaSCD0|1|2|C001|2024-01-15|2023-12-01|2026-12-05 02:56:13|Intento de cambio sobre atributo SCD0 fecha_registro rechazado: se conserva 2024-01-15 y se ignora el valor recibido 2023-12-01.
+Prueba|ClienteKey|id_cliente|nombre|correo|fecha_actualizacion|LoteCargaIdUltimo|FilasEnDimCliente
+------|----------|----------|------|------|-------------------|-----------------|-----------------
+SCD1 - DimCliente|2|C002|Carlos Rojas Méndez|carlos.rojas@empresa.cr|2026-03-15|2|1
+Prueba|LoteCargaId|id_cliente|correo
+------|-----------|----------|------
+SCD1 - correo por lote (stage)|1|C002|carlos.rojas@correomal.cr
+SCD1 - correo por lote (stage)|2|C002|carlos.rojas@empresa.cr
+Prueba|ClienteSCD2Key|id_cliente|nombre|ciudad|segmento|FechaInicio|FechaFin|EsActual|LoteCargaId
+------|--------------|----------|------|------|--------|-----------|--------|--------|-----------
+SCD2 - DimClienteSCD2|3|C003|María Fernández Solís|Cartago|Bronce|2026-03-01|2026-03-14|0|1
+SCD2 - DimClienteSCD2|9|C003|María Fernández Solís|Cartago|Oro|2026-03-15|NULL|1|2
+Prueba|FechaConsultada|id_cliente|segmento|FechaInicio|FechaFin
+------|---------------|----------|--------|-----------|--------
+SCD2 - segmento en fecha pasada|2026-03-05|C003|Bronce|2026-03-01|2026-03-14
+Prueba|FechaConsultada|id_cliente|segmento|FechaInicio|FechaFin
+------|---------------|----------|--------|-----------|--------
+SCD2 - segmento por fecha|2026-03-05|C003|Bronce|2026-03-01|2026-03-14
+SCD2 - segmento por fecha|2026-03-14|C003|Bronce|2026-03-01|2026-03-14
+SCD2 - segmento por fecha|2026-03-15|C003|Oro|2026-03-15|NULL
+SCD2 - segmento por fecha|2026-03-20|C003|Oro|2026-03-15|NULL
+Prueba|ClienteKey|id_cliente|nombre|ciudad_actual|ciudad_anterior|fecha_actualizacion|LoteCargaIdUltimo
+------|----------|----------|------|-------------|---------------|-------------------|-----------------
+SCD3 - DimCliente|4|C004|Luis Castro Jiménez|San José|Heredia|2026-03-15|2
+Prueba|ClienteKey|id_cliente|nombre|ciudad_actual|segmento|fecha_actualizacion|LoteCargaIdUltimo
+------|----------|----------|------|-------------|--------|-------------------|-----------------
+SCD4 - estado actual (DimCliente)|5|C005|Sofía Herrera Vargas|Alajuela|Oro|2026-03-15|2
+Prueba|HistClienteSCD4Id|ClienteKey|id_cliente|ciudad_anterior|ciudad_nueva|segmento_anterior|segmento_nuevo|FechaCambio|LoteCargaId
+------|-----------------|----------|----------|---------------|------------|-----------------|--------------|-----------|-----------
+SCD4 - historial (HistClienteSCD4)|3|5|C005|Puntarenas|Alajuela|Plata|Oro|2026-03-15|2
+Prueba|ClienteSCD6Key|id_cliente|segmento_historico|segmento_actual|correo_actual|ciudad_actual|ciudad_anterior|FechaInicio|FechaFin|EsActual|LoteCargaId
+------|--------------|----------|------------------|---------------|-------------|-------------|---------------|-----------|--------|--------|-----------
+SCD6 - DimClienteSCD6|6|C006|Estándar|VIP|diego.navarro@nuevo.cr|Heredia|NULL|2026-03-01|2026-03-14|0|1
+SCD6 - DimClienteSCD6|11|C006|VIP|VIP|diego.navarro@nuevo.cr|Heredia|Limón|2026-03-15|NULL|1|2
+Prueba|id_cliente|nombre_entre_corchetes|correo|ciudad_actual|segmento|fecha_registro|fecha_actualizacion|LoteCargaIdUltimo
+------|----------|----------------------|------|-------------|--------|--------------|-------------------|-----------------
+Nuevos/sin cambios - DimCliente|C007|[Elena Gómez Arias]|elena.gomez@correo.cr|Guanacaste|Oro|2024-07-22|2026-03-01|1
+Nuevos/sin cambios - DimCliente|C008|[Andrés Ramírez Soto]|andres.ramirez@correo.cr|San José|Oro|2024-08-30|2026-03-01|1
+Nuevos/sin cambios - DimCliente|C010|[Mateo Chaves Alpízar]|mateo.chaves@correo.cr|Cartago|Bronce|2026-03-15|2026-03-15|2
+Nuevos/sin cambios - DimCliente|C011|[Camila Segura Mora]|camila.segura@correo.cr|Heredia|Plata|2026-03-15|2026-03-15|2
+Prueba|id_cliente|FilasDimCliente|VersionesSCD2|VigentesSCD2|VersionesSCD6|VigentesSCD6|FilasHistSCD4
+------|----------|---------------|-------------|------------|-------------|------------|-------------
+Nuevos/sin cambios - conteos|C007|1|1|1|1|1|0
+Nuevos/sin cambios - conteos|C008|1|1|1|1|1|0
+Nuevos/sin cambios - conteos|C010|1|1|1|1|1|0
+Nuevos/sin cambios - conteos|C011|1|1|1|1|1|0
+Prueba|LoteCargaId|RawId|id_cliente|correo|CodigoMotivo
+------|-----------|-----|----------|------|------------
+C011 - stage.Cliente|2|18|C011|camila.segura@correo.cr|NULL
+C011 - stage.ClienteRechazado|2|19|C011|camila.duplicado@correo.cr|DUPLICADO_EN_LOTE
+Tabla|id_cliente|VersionesVigentes
+-----|----------|-----------------
+Tabla|id_cliente|VersionesVigentes
+-----|----------|-----------------
+Tabla|TotalFilas|ClientesDistintos|FilasVigentes
+-----|----------|-----------------|-------------
+gold.DimCliente|10|10|10
+gold.DimClienteSCD2|13|10|10
+gold.DimClienteSCD6|13|10|10
+gold.HistClienteSCD4|4|4|NULL
+gold.AuditoriaSCD0|1|1|NULL
+Tabla|Clave|id_cliente|FechaInicio|FechaFin|EsActual
+-----|-----|----------|-----------|--------|--------
+Orden|Prueba|Esperado|Obtenido|Resultado
+-----|------|--------|--------|---------
+1|Lote 1: Bronze = 9|9|9|PASA
+2|Lote 1: válidos en stage = 8|8|8|PASA
+3|Lote 1: rechazado C009 por CORREO_INVALIDO|CORREO_INVALIDO|CORREO_INVALIDO|PASA
+4|C007 limpio (correo en minúsculas sin espacios)|elena.gomez@correo.cr|elena.gomez@correo.cr|PASA
+5|C001 fecha_registro intacta (SCD0)|2024-01-15|2024-01-15|PASA
+6|Clientes con más de 1 vigente en SCD2|0|0|PASA
+7|Clientes con más de 1 vigente en SCD6|0|0|PASA
+20|Bronze acumulado = 22 (9 + 13)|22|22|PASA
+21|Lote 2: válidos en stage = 9|9|9|PASA
+22|Lote 2: rechazados en stage = 4|4|4|PASA
+23|SCD0: intento de C001 auditado (valor recibido)|2023-12-01|2023-12-01|PASA
+24|SCD1: correo de C002|carlos.rojas@empresa.cr|carlos.rojas@empresa.cr|PASA
+25|SCD2: versiones de C003|2|2|PASA
+26|SCD2: segmento de C003 el 2026-03-05|Bronce|Bronce|PASA
+27|SCD2: segmento vigente de C003|Oro|Oro|PASA
+28|SCD3: C004 ciudad_actual / ciudad_anterior|San José / Heredia|San José / Heredia|PASA
+29|SCD4: C005 estado actual|Alajuela / Oro|Alajuela / Oro|PASA
+30|SCD4: C005 historial separado|Puntarenas->Alajuela, Plata->Oro|Puntarenas->Alajuela, Plata->Oro|PASA
+31|SCD6: versiones de C006|2|2|PASA
+32|SCD6: filas de C006 con segmento_actual = VIP|2|2|PASA
+33|SCD6: C006 vigente ciudad_actual / ciudad_anterior|Heredia / Limón|Heredia / Limón|PASA
+34|C008 sin versiones falsas (SCD2 + SCD6 + HistSCD4)|1 + 1 + 0|1 + 1 + 0|PASA
+35|C010 y C011 insertados en DimCliente|2|2|PASA
+36|C011: correo de la primera aparición|camila.segura@correo.cr|camila.segura@correo.cr|PASA
+37|DimCliente: 10 clientes|10|10|PASA
+38|DimClienteSCD2: 13 filas (10 vigentes + 3 cerradas)|13|13|PASA
+39|DimClienteSCD6: 13 filas (10 vigentes + 3 cerradas)|13|13|PASA
+40|Cada archivo cargado una sola vez en Bronze|1|1|PASA
+FaseEvaluada|TotalPruebas|Pasan|Fallan
+------------|------------|-----|------
+Después del Lote 2|28|28|0
+

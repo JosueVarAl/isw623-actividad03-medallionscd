@@ -1,0 +1,160 @@
+======== Script 02_cargar_archivos_a_bronze.sql ========
+ LoteCargaId = 1 | Archivo: clientes_lote_inicial.csv | Filas cargadas en bronze.ClienteRaw: 9
+LoteCargaId|NombreArchivo|TipoLote|Estado|RegistrosBronze|FechaInicio|FechaFin|Observaciones
+-----------|-------------|--------|------|---------------|-----------|--------|-------------
+1|clientes_lote_inicial.csv|INICIAL|BRONZE_CARGADO|9|2026-12-05 02:56:11|NULL|Ingesta Bronze completada. Filas insertadas: 9.
+
+(1 rows affected)
+LoteCargaId|ArchivoOrigen|FilasEnBronze|PrimeraIngesta
+-----------|-------------|-------------|--------------
+1|clientes_lote_inicial.csv|9|2026-12-05 02:56:11
+
+(1 rows affected)
+
+======== Script 03_transformar_y_validar_stage.sql ========
+ LoteCargaId = 1 | Bronze: 9 | stage.Cliente: 8 | stage.ClienteRechazado: 1
+ Lotes procesados en esta ejecución: 1.
+LoteCargaId|NombreArchivo|TipoLote|Estado|RegistrosBronze|RegistrosStageValidos|RegistrosStageRechazados|Observaciones
+-----------|-------------|--------|------|---------------|---------------------|------------------------|-------------
+1|clientes_lote_inicial.csv|INICIAL|STAGE_COMPLETADO|9|8|1|Silver completado. Bronze=9, Válidos=8, Rechazados=1 (cuadre OK). Motivos: CORREO_INVALIDO=1.
+
+(1 rows affected)
+LoteCargaId|NombreArchivo|FilasBronze|FilasValidas|FilasRechazadas|Cuadre
+-----------|-------------|-----------|------------|---------------|------
+1|clientes_lote_inicial.csv|9|8|1|OK
+
+(1 rows affected)
+LoteCargaId|RawId|id_cliente|nombre|correo|ciudad|segmento|fecha_registro|fecha_actualizacion
+-----------|-----|----------|------|------|------|--------|--------------|-------------------
+1|1|C001|Ana Morales Vega|ana.morales@correo.cr|San José|Estándar|2024-01-15|2026-03-01
+1|2|C002|Carlos Rojas Méndez|carlos.rojas@correomal.cr|Alajuela|Estándar|2024-02-20|2026-03-01
+1|3|C003|María Fernández Solís|maria.fernandez@correo.cr|Cartago|Bronce|2024-03-10|2026-03-01
+1|4|C004|Luis Castro Jiménez|luis.castro@correo.cr|Heredia|Plata|2024-04-05|2026-03-01
+1|5|C005|Sofía Herrera Vargas|sofia.herrera@correo.cr|Puntarenas|Plata|2024-05-12|2026-03-01
+1|6|C006|Diego Navarro Campos|diego.navarro@correo.cr|Limón|Estándar|2024-06-18|2026-03-01
+1|7|C007|Elena Gómez Arias|elena.gomez@correo.cr|Guanacaste|Oro|2024-07-22|2026-03-01
+1|8|C008|Andrés Ramírez Soto|andres.ramirez@correo.cr|San José|Oro|2024-08-30|2026-03-01
+
+(8 rows affected)
+LoteCargaId|RawId|id_cliente|nombre|correo|fecha_registro|CodigoMotivo|MotivoRechazo
+-----------|-----|----------|------|------|--------------|------------|-------------
+1|9|C009|Valeria Núñez Salas|valeria-sin-arroba.cr|2024-09-14|CORREO_INVALIDO|Correo con formato inválido: "valeria-sin-arroba.cr". Debe tener un único @, un punto en el dominio y no contener espacios.
+
+(1 rows affected)
+
+======== Script 04_crear_dimensiones_gold.sql ========
+Tabla [gold.DimCliente] creada.
+Tabla [gold.AuditoriaSCD0] creada.
+Tabla [gold.DimClienteSCD2] creada.
+Índice [UX_DimClienteSCD2_Actual] creado.
+Índice [IX_DimClienteSCD2_IdCliente_Vigencia] creado.
+Tabla [gold.HistClienteSCD4] creada.
+Tabla [gold.DimClienteSCD6] creada.
+Índice [UX_DimClienteSCD6_Actual] creado.
+Esquema|Tabla|FechaCreacion
+-------|-----|-------------
+gold|AuditoriaSCD0|2026-12-05 02:56:11.703
+gold|DimCliente|2026-12-05 02:56:11.697
+gold|DimClienteSCD2|2026-12-05 02:56:11.707
+gold|DimClienteSCD6|2026-12-05 02:56:11.733
+gold|HistClienteSCD4|2026-12-05 02:56:11.730
+
+(5 rows affected)
+Tabla|Indice|EsUnico|Filtro
+-----|------|-------|------
+gold.AuditoriaSCD0|PK_gold_AuditoriaSCD0|1|NULL
+gold.AuditoriaSCD0|UQ_gold_AuditoriaSCD0_Lote_IdCliente|1|NULL
+gold.DimCliente|PK_gold_DimCliente|1|NULL
+gold.DimCliente|UQ_gold_DimCliente_IdCliente|1|NULL
+gold.DimClienteSCD2|IX_DimClienteSCD2_IdCliente_Vigencia|0|NULL
+gold.DimClienteSCD2|PK_gold_DimClienteSCD2|1|NULL
+gold.DimClienteSCD2|UX_DimClienteSCD2_Actual|1|([EsActual]=(1))
+gold.DimClienteSCD6|PK_gold_DimClienteSCD6|1|NULL
+gold.DimClienteSCD6|UX_DimClienteSCD6_Actual|1|([EsActual]=(1))
+gold.HistClienteSCD4|PK_gold_HistClienteSCD4|1|NULL
+gold.HistClienteSCD4|UQ_gold_HistClienteSCD4_Lote_IdCliente|1|NULL
+
+(11 rows affected)
+
+======== Script 05_aplicar_scd0_scd1_scd2.sql ========
+ LoteCargaId = 1 | Nuevos: 8 | Alertas SCD0: 0 | SCD1: 0 | SCD2 cerradas: 0 | SCD2 nuevas: 8 | SCD2 refrescadas: 0
+ Lotes procesados en esta ejecución: 1.
+LoteCargaId|NombreArchivo|TipoLote|Estado|RegistrosStageValidos|RegistrosGoldInsertados|RegistrosGoldActualizados|Observaciones
+-----------|-------------|--------|------|---------------------|-----------------------|-------------------------|-------------
+1|clientes_lote_inicial.csv|INICIAL|GOLD_COMPLETADO|8|16|0|Silver completado. Bronze=9, Válidos=8, Rechazados=1 (cuadre OK). Motivos: CORREO_INVALIDO=1. | Gold SCD0/1/2: clientes nuevos=8, alertas SCD0=0, SCD1 actualizados=0, SCD2 versiones cerradas=0, SCD2 versiones nuevas=8, SCD2 vigentes refrescadas=0.
+
+(1 rows affected)
+id_cliente|nombre|fecha_registro|fecha_actualizacion|LoteCargaIdUltimo
+----------|------|--------------|-------------------|-----------------
+C001|Ana Morales Vega|2024-01-15|2026-03-01|1
+
+(1 rows affected)
+LoteCargaId|id_cliente|ValorOriginal|ValorRecibido|FechaDeteccion|Observacion
+-----------|----------|-------------|-------------|--------------|-----------
+
+(0 rows affected)
+id_cliente|nombre|correo|fecha_actualizacion|LoteCargaIdUltimo|FechaUltimaModificacion
+----------|------|------|-------------------|-----------------|-----------------------
+C002|Carlos Rojas Méndez|carlos.rojas@correomal.cr|2026-03-01|1|2026-12-05 02:56:12
+
+(1 rows affected)
+ClienteSCD2Key|id_cliente|segmento|FechaInicio|FechaFin|EsActual|LoteCargaId
+--------------|----------|--------|-----------|--------|--------|-----------
+3|C003|Bronce|2026-03-01|NULL|1|1
+
+(1 rows affected)
+id_cliente|segmento|FechaInicio|FechaFin
+----------|--------|-----------|--------
+C003|Bronce|2026-03-01|NULL
+
+(1 rows affected)
+ClienteSCD2Key|id_cliente|nombre|correo|ciudad|segmento|fecha_registro|FechaInicio|FechaFin|EsActual|LoteCargaId
+--------------|----------|------|------|------|--------|--------------|-----------|--------|--------|-----------
+1|C001|Ana Morales Vega|ana.morales@correo.cr|San José|Estándar|2024-01-15|2026-03-01|NULL|1|1
+2|C002|Carlos Rojas Méndez|carlos.rojas@correomal.cr|Alajuela|Estándar|2024-02-20|2026-03-01|NULL|1|1
+3|C003|María Fernández Solís|maria.fernandez@correo.cr|Cartago|Bronce|2024-03-10|2026-03-01|NULL|1|1
+4|C004|Luis Castro Jiménez|luis.castro@correo.cr|Heredia|Plata|2024-04-05|2026-03-01|NULL|1|1
+5|C005|Sofía Herrera Vargas|sofia.herrera@correo.cr|Puntarenas|Plata|2024-05-12|2026-03-01|NULL|1|1
+6|C006|Diego Navarro Campos|diego.navarro@correo.cr|Limón|Estándar|2024-06-18|2026-03-01|NULL|1|1
+7|C007|Elena Gómez Arias|elena.gomez@correo.cr|Guanacaste|Oro|2024-07-22|2026-03-01|NULL|1|1
+8|C008|Andrés Ramírez Soto|andres.ramirez@correo.cr|San José|Oro|2024-08-30|2026-03-01|NULL|1|1
+
+(8 rows affected)
+id_cliente|VersionesVigentes
+----------|-----------------
+
+(0 rows affected)
+
+======== Script 06_aplicar_scd3_scd4_scd6.sql ========
+ LoteCargaId = 1 | HistSCD4: 0 | Dim SCD3/4 act: 0 | SCD6 cerradas: 0 | SCD6 nuevas: 8 | SCD6 vigentes act: 0 | SCD6 hist propagadas: 0
+ Lotes procesados en esta ejecución: 1.
+LoteCargaId|NombreArchivo|TipoLote|Estado|RegistrosStageValidos|RegistrosGoldInsertados|RegistrosGoldActualizados|FechaInicio|FechaFin|Observaciones
+-----------|-------------|--------|------|---------------------|-----------------------|-------------------------|-----------|--------|-------------
+1|clientes_lote_inicial.csv|INICIAL|COMPLETADO|8|24|0|2026-12-05 02:56:11|2026-12-05 02:56:12|Silver completado. Bronze=9, Válidos=8, Rechazados=1 (cuadre OK). Motivos: CORREO_INVALIDO=1. | Gold SCD0/1/2: clientes nuevos=8, alertas SCD0=0, SCD1 actualizados=0, SCD2 versiones cerradas=0, SCD2 versiones nuevas=8, SCD2 vigentes refrescadas=0. | Gold SCD3/4/6: HistSCD4=0, Dim SCD3/4 act=0, SCD6 cerradas=0, SCD6 nuevas=8, SCD6 vigentes act=0, SCD6 hist propagadas=0.
+
+(1 rows affected)
+id_cliente|nombre|ciudad_actual|ciudad_anterior|segmento|fecha_actualizacion|LoteCargaIdUltimo
+----------|------|-------------|---------------|--------|-------------------|-----------------
+C004|Luis Castro Jiménez|Heredia|NULL|Plata|2026-03-01|1
+C005|Sofía Herrera Vargas|Puntarenas|NULL|Plata|2026-03-01|1
+C006|Diego Navarro Campos|Limón|NULL|Estándar|2026-03-01|1
+
+(3 rows affected)
+HistClienteSCD4Id|ClienteKey|id_cliente|ciudad_anterior|ciudad_nueva|segmento_anterior|segmento_nuevo|FechaCambio|LoteCargaId|FechaRegistroHistorial
+-----------------|----------|----------|---------------|------------|-----------------|--------------|-----------|-----------|----------------------
+
+(0 rows affected)
+ClienteSCD6Key|id_cliente|nombre|correo_actual|ciudad_actual|ciudad_anterior|segmento_historico|segmento_actual|fecha_registro|FechaInicio|FechaFin|EsActual|LoteCargaId
+--------------|----------|------|-------------|-------------|---------------|------------------|---------------|--------------|-----------|--------|--------|-----------
+3|C003|María Fernández Solís|maria.fernandez@correo.cr|Cartago|NULL|Bronce|Bronce|2024-03-10|2026-03-01|NULL|1|1
+4|C004|Luis Castro Jiménez|luis.castro@correo.cr|Heredia|NULL|Plata|Plata|2024-04-05|2026-03-01|NULL|1|1
+5|C005|Sofía Herrera Vargas|sofia.herrera@correo.cr|Puntarenas|NULL|Plata|Plata|2024-05-12|2026-03-01|NULL|1|1
+6|C006|Diego Navarro Campos|diego.navarro@correo.cr|Limón|NULL|Estándar|Estándar|2024-06-18|2026-03-01|NULL|1|1
+8|C008|Andrés Ramírez Soto|andres.ramirez@correo.cr|San José|NULL|Oro|Oro|2024-08-30|2026-03-01|NULL|1|1
+
+(5 rows affected)
+id_cliente|VersionesVigentes
+----------|-----------------
+
+(0 rows affected)
+
