@@ -1,0 +1,14 @@
+id_cliente,nombre,correo,ciudad,segmento,fecha_registro,fecha_actualizacion
+C001,Ana Morales Vega,ana.morales@correo.cr,San José,Estándar,2023-12-01,2026-03-15
+C002,Carlos Rojas Méndez,carlos.rojas@empresa.cr,Alajuela,Estándar,2024-02-20,2026-03-15
+C003,María Fernández Solís,maria.fernandez@correo.cr,Cartago,Oro,2024-03-10,2026-03-15
+C004,Luis Castro Jiménez,luis.castro@correo.cr,San José,Plata,2024-04-05,2026-03-15
+C005,Sofía Herrera Vargas,sofia.herrera@correo.cr,Alajuela,Oro,2024-05-12,2026-03-15
+C006,Diego Navarro Campos,diego.navarro@nuevo.cr,Heredia,VIP,2024-06-18,2026-03-15
+C008,Andrés Ramírez Soto,andres.ramirez@correo.cr,San José,Oro,2024-08-30,2026-03-15
+C010,  Mateo Chaves Alpízar  ,mateo.chaves@correo.cr,Cartago,Bronce,2026-03-15,2026-03-15
+C011,Camila Segura Mora,camila.segura@correo.cr,Heredia,Plata,2026-03-15,2026-03-15
+C011,Camila Segura Mora,camila.duplicado@correo.cr,Heredia,Plata,2026-03-15,2026-03-15
+C012,,sin.nombre@correo.cr,San José,Estándar,2026-03-15,2026-03-15
+C013,Jorge Brenes León,jorge.brenes@correo.cr,Limón,Estándar,fecha-invalida,2026-03-15
+,Cliente Sin ID,sin.id@correo.cr,Alajuela,Bronce,2026-03-15,2026-03-15

@@ -1,0 +1,4 @@
+# Asegurar saltos de linea LF en CSV y SQL para compatibilidad con BULK INSERT (Windows/Linux/Docker)
+*.csv text eol=lf
+*.sql text eol=lf
+*.md text eol=lf
